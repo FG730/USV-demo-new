@@ -1,4 +1,4 @@
-image: /home/huirey/usv_demo/src/usv_nav/map/nav.pgm
+image: /home/wsy/usv_demo/src/usv_nav/map/nav.pgm
 resolution: 0.200000
 origin: [-100.000000, -100.000000, 0.000000]
 negate: 0

@@ -2,38 +2,53 @@
 #define _PID_WAMV_H
 #include <math.h>
 
-namespace control
-{
-    //定义PID控制对象
-    class pid_wamv
-    {
-    private:
-        double err,last_err,detla_err,last_time=0,intergral_error=0;
-        double ut;
-        int count = 0;
-    public:
-       double pid_control(double desire,double actual,double kp,double kd,double ki);
-    };
-    //PID控制函数
-   double pid_wamv::pid_control(double desire,double actual,double kp,double kd,double ki)
-   {
-        err = desire - actual;
-        intergral_error +=err;
-        detla_err=err-last_err;
+namespace control {
+class pid_wamv {
+private:
+double err, last_err, integral_error = 0, delta_err;
+double ut;
+int count = 0;
 
-        //Ki限幅
-        detla_err=detla_err>=2 ? 2:detla_err;
-        detla_err=detla_err<=-2 ? -2:detla_err;       
+public:
+double pid_control(double desire, double actual, double kp, double kd, double ki);
+double pid_control_velocity(double desire, double actual, double kp, double kd, double ki);
+double position_pid_control(double desire_pos, double actual_pos, double kp, double kd, double ki);
+};
 
-        ut = kp*err + ki*intergral_error + kd*detla_err;
-        if(count%3==0)//每三次收到数据更新一次PID
-        {
-            last_err = err;
-        }
-        count++;
-        return ut;
-   }
-} 
+// 位置环PID控制
+double pid_wamv::position_pid_control(double desire_pos, double actual_pos, double kp, double kd, double ki) {
+err = desire_pos - actual_pos;
+integral_error += err;
+delta_err = err - last_err;
 
+ut = kp * err + ki * integral_error + kd * delta_err;
+if (count % 3 == 0) {
+last_err = err;
+}
+count++;
+return ut;
+}
+
+// 速度环PID控制
+double pid_wamv::pid_control(double desire, double actual, double kp, double kd, double ki) {
+err = desire - actual;
+integral_error += err;
+delta_err = err - last_err;
+
+
+
+ut = kp * err + ki * integral_error + kd * delta_err;
+if (count % 3 == 0) {
+last_err = err;
+}
+count++;
+return ut;
+}
+
+// 速度控制（备用）
+double pid_wamv::pid_control_velocity(double desire, double actual, double kp, double kd, double ki) {
+return pid_control(desire, actual, kp, kd, ki);
+}
+}
 
 #endif
